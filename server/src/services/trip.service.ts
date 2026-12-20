@@ -1,6 +1,5 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import countries from 'i18n-iso-countries';
-import type { JobOf } from 'src/types.js';
 import { OnJob } from 'src/decorators.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import {
@@ -23,7 +22,7 @@ import {
   TripSource,
 } from 'src/enum.js';
 import { BaseService } from 'src/services/base.service.js';
-import { UserPreferences } from 'src/types.js';
+import { UserPreferences, type JobOf } from 'src/types.js';
 import { getPreferences } from 'src/utils/preferences.js';
 import {
   PlannedTrip,
@@ -222,7 +221,7 @@ export class TripService extends BaseService {
       await this.dismissOrDelete(trip);
     }
 
-    const album = await this.albumRepository.getById(dto.albumId, { withAssets: false });
+    const album = await this.albumRepository.getById(dto.albumId);
     const created = await this.tripRepository.create({
       ownerId: auth.user.id,
       albumId: dto.albumId,

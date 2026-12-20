@@ -102,9 +102,9 @@ const isCameraOriginal = (asset: TripAsset) =>
   !isLocated(asset) && !!asset.make && !/screenshot/i.test(asset.originalFileName);
 
 /**
- * Splits the away photos into runs. A run ends when two away photos are more than the max gap apart, or when the
- * user has been home for the home-break duration. Photos taken when no home applies are ignored.
- */
+Splits the away photos into runs. A run ends when two away photos are more than the max gap apart, or when the
+user has been home for the home-break duration. Photos taken when no home applies are ignored.
+*/
 export const splitIntoRuns = (assets: TripAsset[], homes: TripHome[]): Located[][] => {
   const runs: Located[][] = [];
   let current: Located[] = [];
@@ -178,9 +178,9 @@ const extend = (trip: PlannedTrip, asset: Located) => {
 };
 
 /**
- * Widens a trip to the photos the user added to its album, stepping outwards from photo to photo while each is at
- * most the album gap away. It never narrows the trip.
- */
+Widens a trip to the photos the user added to its album, stepping outwards from photo to photo while each is at
+most the album gap away. It never narrows the trip.
+*/
 export const widenToAlbum = (window: TripWindow, dates: Date[]): TripWindow => {
   const maxGap = TRIP_ALBUM_MAX_GAP_DAYS * 24 * HOUR;
   let startAt = window.startAt.getTime();
@@ -237,11 +237,11 @@ export const wereTogether = (a: TripAsset[], b: TripAsset[]) => {
 };
 
 /**
- * Splits a run into the groups that took it when two groups were apart at the same time, e.g. family members on
- * separate trips. Devices seen apart are two-coloured into two groups; the other devices join the group they were
- * with. The run stays whole when the groups met, when they were apart too little to be sure, or when the devices
- * cannot be told into two groups; the photos behind a doubt are returned as suspects.
- */
+Splits a run into the groups that took it when two groups were apart at the same time, e.g. family members on
+separate trips. Devices seen apart are two-coloured into two groups; the other devices join the group they were
+with. The run stays whole when the groups met, when they were apart too little to be sure, or when the devices
+cannot be told into two groups; the photos behind a doubt are returned as suspects.
+*/
 export const splitIntoGroups = (run: Located[]): { groups: Located[][]; suspects: TripSuspect[] } => {
   const sorted = run.filter((asset) => getDevice(asset)).toSorted(byTakenAt);
   const apart: Array<[Located, Located]> = [];
@@ -368,9 +368,9 @@ export const splitIntoGroups = (run: Located[]): { groups: Located[][]; suspects
 };
 
 /**
- * Clusters all of a user's photos into trips and matches them to the trips already known. Existing trips are never
- * merged or split: a run touching one or more of them extends them instead of becoming a new trip.
- */
+Clusters all of a user's photos into trips and matches them to the trips already known. Existing trips are never
+merged or split: a run touching one or more of them extends them instead of becoming a new trip.
+*/
 export const planTrips = (assets: TripAsset[], options: TripOptions, existingTrips: ExistingTrip[]): TripPlan => {
   const existing = existingTrips.map((trip) => ({
     id: trip.id,
@@ -475,9 +475,9 @@ export type TripPlace = {
 };
 
 /**
- * Names a trip `YYYY-MM-DD <place>`: abroad it is the country with the most photos, at home the one or two cities
- * with the most photos.
- */
+Names a trip `YYYY-MM-DD <place>`: abroad it is the country with the most photos, at home the one or two cities
+with the most photos.
+*/
 export const buildTripName = (
   startAt: Date,
   places: TripPlace[],
@@ -533,10 +533,10 @@ const getSimplifiedChinese = () => {
 };
 
 /**
- * Picks the simplified Chinese name of a city from its GeoNames alternate names, which mix simplified, traditional
- * and Japanese spellings as well as the names of the districts the city is seated in. The city's own name is the one
- * that also appears with the `市` (city) suffix.
- */
+Picks the simplified Chinese name of a city from its GeoNames alternate names, which mix simplified, traditional
+and Japanese spellings as well as the names of the districts the city is seated in. The city's own name is the one
+that also appears with the `市` (city) suffix.
+*/
 export const pickChineseName = (alternateNames: string | null) => {
   const chinese = (alternateNames ?? '')
     .split(',')
@@ -641,7 +641,7 @@ export const buildDays = (assets: TripAsset[], stops: TripStop[]): TripDay[] => 
     date,
     assetCount: dayAssets.length,
     firstAssetId: dayAssets[0].id,
-    stops: stops.flatMap((stop, stopIndex) => (stop.date === date ? [stopIndex] : [])),
+    stops: stops.flatMap((stop, stopIndex) => (stop.date === date ? stopIndex : [])),
   }));
 };
 
@@ -679,9 +679,9 @@ export const getCoverAssetId = (stops: TripStop[]) => {
 };
 
 /**
- * Describes where a day was spent: the places with at least a fifth of its located photos, in the order they were
- * first visited, e.g. `丽江 → 大理`.
- */
+Describes where a day was spent: the places with at least a fifth of its located photos, in the order they were
+first visited, e.g. `丽江 → 大理`.
+*/
 export const describeDay = (stops: Array<{ place?: string; count: number }>) => {
   const places = new Map<string, number>();
   for (const { place, count } of stops) {

@@ -53,10 +53,10 @@ const addPlace = async (place: { name: string; countryCode: string; admin1Name: 
     })
     .execute();
 
-const addBoundary = async (admin_a3: string, coordinates: string) =>
+const addChinaBoundary = async () =>
   database
     .insertInto('naturalearth_countries')
-    .values({ admin: admin_a3, admin_a3, type: 'Country', coordinates })
+    .values({ admin: 'CHN', admin_a3: 'CHN', type: 'Country', coordinates: chinaBoundary })
     .execute();
 
 beforeAll(async () => {
@@ -73,7 +73,7 @@ describe(MapRepository.name, () => {
     it('should return the nearest place when it is in the same country as the point', async () => {
       const { sut } = setup();
       await addPlace({ ...everestBaseCamp, name: 'Zuobude', countryCode: 'CN', admin1Name: 'Tibet' });
-      await addBoundary('CHN', chinaBoundary);
+      await addChinaBoundary();
 
       await expect(sut.reverseGeocode(everestBaseCamp)).resolves.toEqual({
         country: 'China',
@@ -85,7 +85,7 @@ describe(MapRepository.name, () => {
     it('should discard the nearest place when it is across a national border', async () => {
       const { sut } = setup();
       await addPlace({ ...lobuche, name: 'Lobuche', countryCode: 'NP', admin1Name: 'Koshi' });
-      await addBoundary('CHN', chinaBoundary);
+      await addChinaBoundary();
 
       // Lobuche is the only place inside the search radius, but the point is inside the Chinese
       // boundary, so the country must come from the boundary and no city may be reported.
@@ -110,7 +110,7 @@ describe(MapRepository.name, () => {
 
     it('should fall back to the country boundary when no place is within range', async () => {
       const { sut } = setup();
-      await addBoundary('CHN', chinaBoundary);
+      await addChinaBoundary();
 
       await expect(sut.reverseGeocode(everestBaseCamp)).resolves.toEqual({
         country: 'China',

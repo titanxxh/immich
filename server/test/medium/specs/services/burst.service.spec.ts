@@ -14,9 +14,9 @@ import { getKyselyDB } from 'test/utils.js';
 
 let defaultDatabase: Kysely<DB>;
 
-const setup = (db?: Kysely<DB>) => {
+const setup = () => {
   return newMediumService(BurstService, {
-    database: db || defaultDatabase,
+    database: defaultDatabase,
     real: [AccessRepository, AssetRepository, DuplicateRepository],
     mock: [LoggingRepository, MediaRepository],
   });

@@ -197,6 +197,6 @@ export class FootprintRepository {
         ]),
       )
       .executeTakeFirstOrThrow();
-    return Number(count);
+    return count;
   }
 }

@@ -8,14 +8,15 @@
 </script>
 
 <script lang="ts">
-  import { goto } from '$app/navigation';
-  import { serverConfigManager } from '$lib/managers/server-config-manager.svelte';
-  import { Route } from '$lib/route';
-  import { mapSettings } from '$lib/stores/preferences.store';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
+  import { Route } from '#lib/route.ts';
+  import { mapSettings } from '#lib/stores/preferences.store.ts';
   import type { TripResponseDto } from '@immich/sdk';
   import { Theme, themeManager } from '@immich/ui';
   import { LngLatBounds } from 'maplibre-gl';
   import { CircleLayer, GeoJSON, MapLibre, NavigationControl } from 'svelte-maplibre';
+  import { goto } from '$app/navigation';
   import { getYearColor } from './trips';
 
   type Props = {
@@ -28,9 +29,9 @@
   let { trips, years, hoveredId, onHover }: Props = $props();
 
   const mapTheme = $derived($mapSettings.allowDarkMode ? themeManager.value : Theme.Light);
-  const styleUrl = $derived(
-    mapTheme === Theme.Dark ? serverConfigManager.value.mapDarkStyleUrl : serverConfigManager.value.mapLightStyleUrl,
-  );
+  const publicConfigQuery = createPreloadedQuery(getPublicConfigQuery);
+  const publicConfig = $derived(publicConfigQuery.data);
+  const styleUrl = $derived(mapTheme === Theme.Dark ? publicConfig.map.darkStyle : publicConfig.map.lightStyle);
 
   const located = $derived(trips.filter((trip) => trip.point));
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { mergeTrips } from '$lib/services/trip.service';
-  import { locale } from '$lib/stores/preferences.store';
+  import { mergeTrips } from '#lib/services/trip.service.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
   import type { TripDayDto, TripDetailResponseDto } from '@immich/sdk';
   import { t } from 'svelte-i18n';
   import TripRouteMap from './TripRouteMap.svelte';

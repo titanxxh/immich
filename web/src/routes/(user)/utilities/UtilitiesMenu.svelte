@@ -1,14 +1,14 @@
 <script lang="ts">
-  import AppDownloadModal from '$lib/modals/AppDownloadModal.svelte';
-  import ObtainiumConfigModal from '$lib/modals/ObtainiumConfigModal.svelte';
-  import { Route } from '$lib/route';
-  import { Icon, modalManager, Text } from '@immich/ui';
+  import AppDownloadModal from '#lib/modals/AppDownloadModal.svelte';
+  import ObtainiumConfigModal from '#lib/modals/ObtainiumConfigModal.svelte';
+  import { Route } from '#lib/route.ts';
+  import { Icon, Text, modalManager } from '@immich/ui';
   import {
     mdiCellphoneArrowDownVariant,
     mdiContentDuplicate,
-    mdiImageFilterCenterFocus,
     mdiCrosshairsGps,
     mdiFolderMoveOutline,
+    mdiImageFilterCenterFocus,
     mdiImageSizeSelectLarge,
     mdiLinkEdit,
     mdiMapMarkerQuestionOutline,

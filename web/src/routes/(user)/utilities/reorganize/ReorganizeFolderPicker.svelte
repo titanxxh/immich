@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { handleError } from '$lib/utils/handle-error';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import { getReorganizeFolders, type ReorganizeFoldersResponseDto } from '@immich/sdk';
   import { Button, Icon, LoadingSpinner, Modal, ModalBody, ModalFooter } from '@immich/ui';
   import { mdiArrowUp, mdiFolder } from '@mdi/js';

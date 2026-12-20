@@ -1,4 +1,4 @@
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@immich/nestjs-standard-schema/zod';
 import z from 'zod';
 import { TripHomeSchema } from 'src/dtos/user-preferences.dto.js';
 import { TripSourceSchema } from 'src/enum.js';

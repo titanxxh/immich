@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getAssetMediaUrl } from '$lib/utils';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
   import { AssetMediaSize, type BurstDto } from '@immich/sdk';
   import { Button, IconButton } from '@immich/ui';
   import { mdiChevronLeft, mdiChevronRight, mdiClose, mdiMagnifyPlusOutline } from '@mdi/js';
@@ -149,7 +149,7 @@
 
   <div class="grid gap-2" style:grid-template-columns="repeat({columns}, minmax(0, 1fr))">
     {#each burst.assets as asset, index (asset.id)}
-      {@const isKept = decision.keep.includes(asset.id)}
+      {const isKept = $derived(decision.keep.includes(asset.id))}
       <button
         type="button"
         class="relative overflow-hidden rounded-lg bg-black {isKept ? 'ring-4 ring-green-500' : ''}"

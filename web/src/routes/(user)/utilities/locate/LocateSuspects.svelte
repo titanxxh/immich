@@ -1,9 +1,9 @@
 <script lang="ts">
-  import GeolocationPointPickerModal from '$lib/modals/GeolocationPointPickerModal.svelte';
-  import { locale } from '$lib/stores/preferences.store';
-  import type { LatLng } from '$lib/types';
-  import { getAssetMediaUrl } from '$lib/utils';
-  import { handleError } from '$lib/utils/handle-error';
+  import GeolocationPointPickerModal from '#lib/modals/GeolocationPointPickerModal.svelte';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import type { LatLng } from '#lib/types.ts';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import {
     AssetMediaSize,
     confirmLocateSuspects,

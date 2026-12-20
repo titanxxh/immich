@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getAssetMediaUrl } from '$lib/utils';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
   import { AssetMediaSize } from '@immich/sdk';
   import { IconButton } from '@immich/ui';
   import { mdiCheckCircle, mdiChevronLeft, mdiChevronRight, mdiCircleOutline, mdiClose } from '@mdi/js';
@@ -64,9 +64,9 @@
         class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm hover:bg-white/10"
         onclick={() => onToggle(id)}
       >
-        <svg class="size-5" viewBox="0 0 24 24"
-          ><path fill="currentColor" d={isSelected ? mdiCheckCircle : mdiCircleOutline} /></svg
-        >
+        <svg class="size-5" viewBox="0 0 24 24">
+          <path fill="currentColor" d={isSelected ? mdiCheckCircle : mdiCircleOutline} />
+        </svg>
         {isSelected ? $t('locate_preview_selected') : $t('locate_preview_not_selected')}
       </button>
       <IconButton

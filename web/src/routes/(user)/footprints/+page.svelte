@@ -1,9 +1,9 @@
 <script lang="ts">
-  import UserPageLayout from '$lib/components/layouts/UserPageLayout.svelte';
-  import { authManager } from '$lib/managers/auth-manager.svelte';
-  import { Route } from '$lib/route';
-  import { lang, locale } from '$lib/stores/preferences.store';
-  import { handleError } from '$lib/utils/handle-error';
+  import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { Route } from '#lib/route.ts';
+  import { lang, locale } from '#lib/stores/preferences.store.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import { updateMyPreferences, type FootprintRegion } from '@immich/sdk';
   import { Button } from '@immich/ui';
   import { mdiAirplane, mdiPause, mdiPlay } from '@mdi/js';
@@ -11,6 +11,8 @@
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
   import FootprintMap from './FootprintMap.svelte';
+  import NewRegionsChart from './NewRegionsChart.svelte';
+  import RegionDrawer from './RegionDrawer.svelte';
   import {
     countPlaces,
     formatVisitDate,
@@ -21,8 +23,6 @@
     visitedBy,
     type SortKey,
   } from './footprints';
-  import NewRegionsChart from './NewRegionsChart.svelte';
-  import RegionDrawer from './RegionDrawer.svelte';
 
   let { data }: { data: PageData } = $props();
 

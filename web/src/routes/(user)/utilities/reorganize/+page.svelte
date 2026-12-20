@@ -1,30 +1,30 @@
 <script lang="ts">
-  import UserPageLayout from '$lib/components/layouts/UserPageLayout.svelte';
-  import AlbumPickerModal from '$lib/modals/AlbumPickerModal.svelte';
-  import { handleError } from '$lib/utils/handle-error';
+  import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import AlbumPickerModal from '#lib/modals/AlbumPickerModal.svelte';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import {
+    ReorganizeAction,
+    ReorganizePreset,
+    ReorganizeSourceType,
     createReorganization,
     getAlbumInfo,
     getReorganization,
     getReorganizations,
     previewReorganization,
     previewReorganizationItems,
-    ReorganizeAction,
-    ReorganizePreset,
-    ReorganizeSourceType,
     type ReorganizationResponseDto,
     type ReorganizeDto,
     type ReorganizeItemDto,
     type ReorganizeItemsDto,
     type ReorganizePreviewResponseDto,
   } from '@immich/sdk';
-  import { Button, LoadingSpinner, modalManager, Switch } from '@immich/ui';
+  import { Button, LoadingSpinner, Switch, modalManager } from '@immich/ui';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
-  import { getPresetKey, getReasonKey, isRunning, normalizeFolder } from './reorganize';
   import ReorganizeFolderPicker from './ReorganizeFolderPicker.svelte';
   import ReorganizeRecord from './ReorganizeRecord.svelte';
+  import { getPresetKey, getReasonKey, isRunning, normalizeFolder } from './reorganize';
 
   type Props = { data: PageData };
   let { data }: Props = $props();
@@ -491,7 +491,7 @@
             </h3>
             <div class="rounded-xl border border-gray-300 dark:border-immich-dark-gray">
               {#each preview.folders as folder (folder.day ?? folder.folder)}
-                {@const key = `folder:${folder.folder}`}
+                {const key = $derived(`folder:${folder.folder}`)}
                 <div class="border-b border-gray-200 p-3 last:border-0 dark:border-immich-dark-gray">
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <button
@@ -508,12 +508,12 @@
                       })}
                     </span>
                     {#if folder.exists}
-                      <span class="rounded-sm bg-gray-200 px-2 text-xs dark:bg-gray-700"
-                        >{$t('reorganize_folder_exists')}</span
-                      >
+                      <span class="rounded-sm bg-gray-200 px-2 text-xs dark:bg-gray-700">
+                        {$t('reorganize_folder_exists')}
+                      </span>
                     {/if}
                     {#if folder.day}
-                      {@const day = folder.day}
+                      {const day = $derived(folder.day)}
                       <input
                         class="ms-auto w-40 rounded-lg border border-gray-300 bg-transparent px-2 py-1 text-sm dark:border-immich-dark-gray"
                         placeholder={$t('reorganize_label_placeholder')}
@@ -524,7 +524,7 @@
                     {/if}
                   </div>
                   {#if folder.day && folder.existingLabels.length > 1}
-                    {@const day = folder.day}
+                    {const day = $derived(folder.day)}
                     <div class="mt-1 flex flex-wrap items-center gap-1 text-xs">
                       {$t('reorganize_existing_folders')}
                       {#each folder.existingLabels as label (label)}
@@ -549,7 +549,7 @@
               <h3 class="mt-5 mb-2 text-xs font-medium text-gray-500 dark:text-gray-300">{$t('reorganize_staying')}</h3>
               <div class="rounded-xl border border-gray-300 p-3 text-sm dark:border-immich-dark-gray">
                 {#each preview.staying as entry (entry.reason)}
-                  {@const key = `reason:${entry.reason}`}
+                  {const key = $derived(`reason:${entry.reason}`)}
                   <div class="py-1">
                     <button
                       type="button"

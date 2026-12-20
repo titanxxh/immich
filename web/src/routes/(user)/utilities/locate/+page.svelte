@@ -1,13 +1,10 @@
 <script lang="ts">
-  import UserPageLayout from '$lib/components/layouts/UserPageLayout.svelte';
-  import GeolocationPointPickerModal from '$lib/modals/GeolocationPointPickerModal.svelte';
-  import LocatePickMap from './LocatePickMap.svelte';
-  import LocatePreview from './LocatePreview.svelte';
-  import LocateSuspects from './LocateSuspects.svelte';
-  import { locale } from '$lib/stores/preferences.store';
-  import type { LatLng } from '$lib/types';
-  import { getAssetMediaUrl } from '$lib/utils';
-  import { handleError } from '$lib/utils/handle-error';
+  import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import GeolocationPointPickerModal from '#lib/modals/GeolocationPointPickerModal.svelte';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import type { LatLng } from '#lib/types.ts';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import {
     AssetMediaSize,
     getLocateGroups,
@@ -22,6 +19,9 @@
   import { mdiMagnifyPlusOutline } from '@mdi/js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
+  import LocatePickMap from './LocatePickMap.svelte';
+  import LocatePreview from './LocatePreview.svelte';
+  import LocateSuspects from './LocateSuspects.svelte';
 
   type Item = { key: string; assetIds: string[]; startAt?: string; endAt?: string };
 

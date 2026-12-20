@@ -1,12 +1,12 @@
 <script lang="ts">
-  import UserPageLayout from '$lib/components/layouts/UserPageLayout.svelte';
-  import { getAssetMediaUrl } from '$lib/utils';
-  import { handleError } from '$lib/utils/handle-error';
+  import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import {
     AssetMediaSize,
+    BurstOrder,
     createStack,
     deleteDuplicate,
-    BurstOrder,
     getBursts,
     resolveDuplicates,
     updateAssets,
@@ -155,7 +155,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
         {#each bursts as burst, index (burst.duplicateId)}
-          {@const decision = decisionOf(burst)}
+          {const decision = $derived(decisionOf(burst))}
           <button type="button" class="relative block" onclick={() => (openIndex = index)}>
             <img
               src={getAssetMediaUrl({ id: decision.keep[0], size: AssetMediaSize.Thumbnail })}
@@ -189,8 +189,8 @@
   {/if}
 </UserPageLayout>
 
-{#if bursts && openIndex !== undefined && bursts[openIndex]}
-  {@const burst = bursts[openIndex]}
+{#if bursts && openIndex !== undefined && openIndex < bursts.length}
+  {const burst = $derived(bursts[openIndex])}
   <BurstCompare
     {burst}
     decision={decisionOf(burst)}

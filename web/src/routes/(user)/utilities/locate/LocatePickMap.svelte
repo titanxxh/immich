@@ -8,9 +8,10 @@
 </script>
 
 <script lang="ts">
-  import { serverConfigManager } from '$lib/managers/server-config-manager.svelte';
-  import { mapSettings } from '$lib/stores/preferences.store';
-  import type { LatLng } from '$lib/types';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
+  import { mapSettings } from '#lib/stores/preferences.store.ts';
+  import type { LatLng } from '#lib/types.ts';
   import { Theme, themeManager } from '@immich/ui';
   import { MapLibre, Marker, NavigationControl } from 'svelte-maplibre';
 
@@ -18,9 +19,9 @@
   let { point, class: className = 'h-80', onPick }: Props = $props();
 
   const mapTheme = $derived($mapSettings.allowDarkMode ? themeManager.value : Theme.Light);
-  const styleUrl = $derived(
-    mapTheme === Theme.Dark ? serverConfigManager.value.mapDarkStyleUrl : serverConfigManager.value.mapLightStyleUrl,
-  );
+  const publicConfigQuery = createPreloadedQuery(getPublicConfigQuery);
+  const publicConfig = $derived(publicConfigQuery.data);
+  const styleUrl = $derived(mapTheme === Theme.Dark ? publicConfig.map.darkStyle : publicConfig.map.lightStyle);
 </script>
 
 <div class={className}>
