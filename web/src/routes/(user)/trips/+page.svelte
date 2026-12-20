@@ -1,8 +1,8 @@
 <script lang="ts">
-  import UserPageLayout from '$lib/components/layouts/UserPageLayout.svelte';
-  import { Route } from '$lib/route';
-  import { locale } from '$lib/stores/preferences.store';
-  import { getAssetMediaUrl } from '$lib/utils';
+  import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import { Route } from '#lib/route.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
   import { AssetMediaSize } from '@immich/sdk';
   import { Button } from '@immich/ui';
   import { mdiMapMarkerMultipleOutline } from '@mdi/js';
@@ -47,7 +47,7 @@
           </div>
           <ol class="relative ms-20 border-s-2 border-gray-300 dark:border-gray-600">
             {#each trips as trip (trip.id)}
-              {@const [start, end] = formatTripDates(trip, $locale)}
+              {const [start, end] = $derived(formatTripDates(trip, $locale))}
               <li class="relative mb-2 ps-4" style:min-height="{Math.min(56 + trip.dayCount * 10, 180)}px">
                 <span class="absolute -inset-s-20 top-3 w-18 text-end text-xs text-gray-500 dark:text-gray-300">
                   <span class="block">{start}</span>

@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Kysely, sql } from 'kysely';
+import { Kysely, sql, type Insertable, type Updateable } from 'kysely';
 import { InjectKysely } from 'nestjs-kysely';
-import type { Insertable, Updateable } from 'kysely';
 import { reverseGeocodeMaxDistance } from 'src/constants.js';
 import { DummyValue, GenerateSql } from 'src/decorators.js';
 import { AssetVisibility } from 'src/enum.js';
@@ -167,9 +166,9 @@ export class TripRepository {
   }
 
   /**
-   * The GeoNames alternate names of the most prominent place carrying each name in its province, which for a city
-   * name is the city itself rather than a village of the same name. Keyed by `name|admin1Name`.
-   */
+  The GeoNames alternate names of the most prominent place carrying each name in its province, which for a city
+  name is the city itself rather than a village of the same name. Keyed by `name|admin1Name`.
+  */
   @GenerateSql({ params: [[{ name: DummyValue.STRING, admin1Name: DummyValue.STRING }]] })
   async getAlternateNames(places: Array<{ name: string; admin1Name: string }>) {
     if (places.length === 0) {

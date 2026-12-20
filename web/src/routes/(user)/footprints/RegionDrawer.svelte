@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Route } from '$lib/route';
-  import { lang, locale } from '$lib/stores/preferences.store';
-  import { getAssetMediaUrl } from '$lib/utils';
-  import { handleError } from '$lib/utils/handle-error';
+  import { Route } from '#lib/route.ts';
+  import { lang, locale } from '#lib/stores/preferences.store.ts';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import { AssetMediaSize, getFootprintRegion, type FootprintRegion } from '@immich/sdk';
   import { Button, IconButton, LoadingSpinner } from '@immich/ui';
   import { mdiClose, mdiEyeOffOutline, mdiEyeOutline } from '@mdi/js';

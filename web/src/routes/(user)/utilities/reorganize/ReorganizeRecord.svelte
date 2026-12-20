@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { handleError } from '$lib/utils/handle-error';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import {
+    ReorganizationItemStatus,
     cancelReorganization,
     deleteReorganization,
     getReorganizationItems,
-    ReorganizationItemStatus,
     resumeReorganization,
     undoReorganization,
     type ReorganizationItemDto,

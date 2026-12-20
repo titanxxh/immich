@@ -332,7 +332,7 @@ export class ReorganizeService extends BaseService {
 
     let sourceName = plan.sourcePath;
     if (dto.sourceType === 'album') {
-      const album = await this.albumRepository.getById(dto.sourceAlbumId!, { withAssets: false });
+      const album = await this.albumRepository.getById(dto.sourceAlbumId!);
       sourceName = album?.albumName;
     }
 
@@ -388,7 +388,7 @@ export class ReorganizeService extends BaseService {
           .filter(
             (row) => row.reorganizationId === record.id && statuses.includes(row.status as ReorganizationItemStatus),
           )
-          .reduce((sum, row) => sum + Number(row.count), 0);
+          .reduce((sum, row) => sum + row.count, 0);
 
       return {
         id: record.id,
@@ -444,9 +444,9 @@ export class ReorganizeService extends BaseService {
   }
 
   /**
-   * Stops a reorganization after the photo it is busy with. What already moved stays where it is. A run that has
-   * not started yet (or whose job got lost) is cancelled on the spot.
-   */
+  Stops a reorganization after the photo it is busy with. What already moved stays where it is. A run that has
+  not started yet (or whose job got lost) is cancelled on the spot.
+  */
   async cancel(auth: AuthDto, id: string): Promise<ReorganizationResponseDto> {
     const record = await this.requireRecord(auth, id);
     if (record.status !== 'queued' && record.status !== 'running') {
@@ -459,9 +459,9 @@ export class ReorganizeService extends BaseService {
   }
 
   /**
-   * Picks up a reorganization (or its undo) that stopped early. Photos that failed are tried again, and so are the
-   * ones that stayed for a reason found while running, such as a place that was taken.
-   */
+  Picks up a reorganization (or its undo) that stopped early. Photos that failed are tried again, and so are the
+  ones that stayed for a reason found while running, such as a place that was taken.
+  */
   async resume(auth: AuthDto, id: string): Promise<ReorganizationResponseDto> {
     const record = await this.requireRecord(auth, id);
     await this.requireReady();
@@ -474,9 +474,9 @@ export class ReorganizeService extends BaseService {
   }
 
   /**
-   * Moves the photos of a reorganization back to where they were, as far as that is still possible. Undoing again
-   * retries the photos an earlier undo had to leave.
-   */
+  Moves the photos of a reorganization back to where they were, as far as that is still possible. Undoing again
+  retries the photos an earlier undo had to leave.
+  */
   async undo(auth: AuthDto, id: string): Promise<ReorganizationResponseDto> {
     const record = await this.requireRecord(auth, id);
     await this.requireReady();
@@ -502,7 +502,7 @@ export class ReorganizeService extends BaseService {
   /** The albums among these that still exist and that the user can add photos to. */
   private async getAlbums(auth: AuthDto, ids: string[]) {
     const allowed = await this.checkAccess({ auth, permission: Permission.AlbumAssetCreate, ids });
-    const albums = await Promise.all([...allowed].map((id) => this.albumRepository.getById(id, { withAssets: false })));
+    const albums = await Promise.all([...allowed].map((id) => this.albumRepository.getById(id)));
     return albums.filter((album) => !!album).map((album) => ({ id: album.id, albumName: album.albumName }));
   }
 
@@ -515,9 +515,9 @@ export class ReorganizeService extends BaseService {
   }
 
   /**
-   * Only one reorganization runs at a time, across all users, and none while the library watcher is on: the
-   * watcher answers every file that loses its name by deleting the asset at that path.
-   */
+  Only one reorganization runs at a time, across all users, and none while the library watcher is on: the
+  watcher answers every file that loses its name by deleting the asset at that path.
+  */
   private async requireReady() {
     if (await this.reorganizeRepository.getActive()) {
       throw new BadRequestException('Another reorganization is still running');
@@ -611,9 +611,9 @@ export class ReorganizeService extends BaseService {
   }
 
   /**
-   * For a folder source: how many files in it are not photos of the library and so stay, and how many of its
-   * subfolders will have nothing left in them.
-   */
+  For a folder source: how many files in it are not photos of the library and so stay, and how many of its
+  subfolders will have nothing left in them.
+  */
   private async getLeftovers(plan: ReorganizePlan, includeSubfolders: boolean) {
     if (!plan.sourcePath) {
       return { otherFileCount: 0, emptyFolderCount: 0 };

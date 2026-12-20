@@ -5,8 +5,9 @@ import {
   PrimaryGeneratedColumn,
   Table,
   UpdateDateColumn,
+  type Generated,
+  type Timestamp,
 } from '@immich/sql-tools';
-import type { Generated, Timestamp } from '@immich/sql-tools';
 import { UpdateIdColumn, UpdatedAtTrigger } from 'src/decorators.js';
 import { TripSource } from 'src/enum.js';
 import { AlbumTable } from 'src/schema/tables/album.table.js';

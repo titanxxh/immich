@@ -160,10 +160,10 @@ export class FootprintIndex<T> {
 export type FootprintCountry = { countryId: string; provinceId: string | null };
 
 /**
- * The regions a photo was taken in. Leaves carry their region, province and country; a photo in no
- * leaf (usually at sea, where county outlines stop at the coast) takes the nearest leaf within
- * {@link FOOTPRINT_NEAREST_KM}, and failing that only the country it is in, if any.
- */
+The regions a photo was taken in. Leaves carry their region, province and country; a photo in no
+leaf (usually at sea, where county outlines stop at the coast) takes the nearest leaf within
+{@link FOOTPRINT_NEAREST_KM}, and failing that only the country it is in, if any.
+*/
 export const findFootprintRegions = (
   leaves: FootprintIndex<FootprintRegions>,
   countries: FootprintIndex<FootprintCountry>,

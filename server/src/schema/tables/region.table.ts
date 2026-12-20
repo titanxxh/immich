@@ -1,9 +1,9 @@
 import { Column, PrimaryColumn, Table } from '@immich/sql-tools';
 
 /**
- * The areas of the footprint map, imported from the footprint region files on startup. Rows are
- * replaced whenever the files change, so nothing references them with a foreign key.
- */
+The areas of the footprint map, imported from the footprint region files on startup. Rows are
+replaced whenever the files change, so nothing references them with a foreign key.
+*/
 @Table('region')
 export class RegionTable {
   /** Overture division id (GERS ID), stable across releases; `<province id>:direct` for land a province administers directly */

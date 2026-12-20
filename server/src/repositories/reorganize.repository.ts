@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { Insertable, Kysely, Updateable, sql } from 'kysely';
 import { InjectKysely } from 'nestjs-kysely';
-import type { ReorganizationItemStatus, ReorganizationStatus } from 'src/utils/reorganize.js';
 import { DummyValue, GenerateSql } from 'src/decorators.js';
 import { AssetFileType } from 'src/enum.js';
 import { DB } from 'src/schema/index.js';
 import { ReorganizationItemTable } from 'src/schema/tables/reorganization-item.table.js';
 import { ReorganizationTable } from 'src/schema/tables/reorganization.table.js';
 import { asUuid } from 'src/utils/database.js';
+import type { ReorganizationItemStatus, ReorganizationStatus } from 'src/utils/reorganize.js';
 
 /** One file of a photo changing place in the database. */
 export interface ReorganizeAssetMove {
@@ -203,9 +203,9 @@ export class ReorganizeRepository {
   }
 
   /**
-   * Gives the photos that stayed for a reason found while running (their place was taken, their file was missing)
-   * another go. Photos the plan itself left out have no destination and are not touched.
-   */
+  Gives the photos that stayed for a reason found while running (their place was taken, their file was missing)
+  another go. Photos the plan itself left out have no destination and are not touched.
+  */
   @GenerateSql({ params: [DummyValue.UUID, 'stayed', 'pending'] })
   async retryStayed(id: string, from: ReorganizationItemStatus, to: ReorganizationItemStatus) {
     await this.db
@@ -270,9 +270,9 @@ export class ReorganizeRepository {
   }
 
   /**
-   * Points a photo, its sidecar and the video of a live photo at their new places, all or nothing. The checksum of
-   * an external asset is a hash of its path, so it changes with the path.
-   */
+  Points a photo, its sidecar and the video of a live photo at their new places, all or nothing. The checksum of
+  an external asset is a hash of its path, so it changes with the path.
+  */
   async applyMove(move: ReorganizeMove, embeddedVideoId?: string) {
     await this.db.transaction().execute(async (tx) => {
       for (const asset of [move.original, move.video]) {

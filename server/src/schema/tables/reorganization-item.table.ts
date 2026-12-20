@@ -1,5 +1,4 @@
-import { Column, ForeignKeyColumn, PrimaryGeneratedColumn, Table } from '@immich/sql-tools';
-import type { Generated } from '@immich/sql-tools';
+import { Column, ForeignKeyColumn, PrimaryGeneratedColumn, Table, type Generated } from '@immich/sql-tools';
 import { AssetTable } from 'src/schema/tables/asset.table.js';
 import { ReorganizationTable } from 'src/schema/tables/reorganization.table.js';
 

@@ -15,9 +15,9 @@ import { getKyselyDB } from 'test/utils.js';
 
 let defaultDatabase: Kysely<DB>;
 
-const setup = (db?: Kysely<DB>) => {
+const setup = () => {
   return newMediumService(ReorganizeService, {
-    database: db || defaultDatabase,
+    database: defaultDatabase,
     real: [AccessRepository, AssetRepository, AssetJobRepository, LibraryRepository, ReorganizeRepository],
     mock: [LoggingRepository, StorageRepository],
   });

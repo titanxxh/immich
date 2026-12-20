@@ -1,7 +1,7 @@
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@immich/nestjs-standard-schema/zod';
 import z from 'zod';
-import type { UserPreferences } from 'src/types.js';
 import { AssetOrderSchema, PersonUpdateStrategySchema, UserAvatarColorSchema } from 'src/enum.js';
+import type { UserPreferences } from 'src/types.js';
 
 const AlbumsUpdateSchema = z
   .object({
@@ -77,6 +77,28 @@ const EmailNotificationsUpdateSchema = z
   .optional()
   .meta({ id: 'EmailNotificationsUpdate' });
 
+const appriseTagRegex = /^([\dA-Za-z][\w-]*)?$/;
+
+const AppriseNotificationsUpdateSchema = z
+  .object({
+    enabled: z.boolean().optional().describe('Whether Apprise notifications are enabled'),
+    albumInvite: z.boolean().optional().describe('Whether to receive Apprise notifications for album invites'),
+    albumUpdate: z.boolean().optional().describe('Whether to receive Apprise notifications for album updates'),
+    urls: z.array(z.string().min(1)).optional().describe('Apprise URLs to notify'),
+    useServerConfig: z
+      .boolean()
+      .optional()
+      .describe('Whether to notify through the Apprise configuration set by the administrator instead of the URLs'),
+    tag: z
+      .string()
+      .regex(appriseTagRegex)
+      .refine((tag) => tag.toLowerCase() !== 'all', { error: 'Tag cannot be "all"' })
+      .optional()
+      .describe('Tag to notify in that configuration'),
+  })
+  .optional()
+  .meta({ id: 'AppriseNotificationsUpdate' });
+
 const DownloadUpdateSchema = z
   .object({
     archiveSize: z.int().min(1).optional().describe('Maximum archive size in bytes'),
@@ -106,61 +128,6 @@ const RecentlyAddedUpdateSchema = z
   })
   .optional()
   .meta({ id: 'RecentlyAddedUpdate' });
-
-export const TripHomeSchema = z
-  .object({
-    name: z.string().describe('Home name'),
-    latitude: z.number().min(-90).max(90).meta({ format: 'double' }).describe('Home latitude'),
-    longitude: z.number().min(-180).max(180).meta({ format: 'double' }).describe('Home longitude'),
-    radiusKm: z
-      .number()
-      .positive()
-      .meta({ format: 'double' })
-      .describe('Photos within this distance (km) are taken at home'),
-    from: z.iso.date().nullish().describe('First day this home applies to (YYYY-MM-DD, inclusive)'),
-    to: z.iso.date().nullish().describe('Last day this home applies to (YYYY-MM-DD, inclusive)'),
-  })
-  .meta({ id: 'TripHome' });
-
-const TripsUpdateSchema = z
-  .object({
-    enabled: z.boolean().optional().describe('Whether trips are detected and turned into albums'),
-    homes: z.array(TripHomeSchema).optional().describe('Places that are home; being away from all of them is a trip'),
-    minAssets: z.int().min(1).optional().describe('Minimum number of located photos for a trip'),
-    includeDayTrips: z.boolean().optional().describe('Whether trips within a single day get an album'),
-  })
-  .optional()
-  .meta({ id: 'TripsUpdate' });
-
-const FootprintsUpdateSchema = z
-  .object({
-    hiddenRegionIds: z
-      .array(z.string())
-      .optional()
-      .describe('Regions left off the footprint map because their photos were placed there by mistake'),
-  })
-  .optional()
-  .meta({ id: 'FootprintsUpdate' });
-
-const UserPreferencesUpdateSchema = z
-  .object({
-    albums: AlbumsUpdateSchema,
-    avatar: AvatarUpdateSchema,
-    cast: CastUpdateSchema,
-    download: DownloadUpdateSchema,
-    emailNotifications: EmailNotificationsUpdateSchema,
-    folders: FoldersUpdateSchema,
-    memories: MemoriesUpdateSchema,
-    people: PeopleUpdateSchema,
-    purchase: PurchaseUpdateSchema,
-    ratings: RatingsUpdateSchema,
-    sharedLinks: SharedLinksUpdateSchema,
-    tags: TagsUpdateSchema,
-    recentlyAdded: RecentlyAddedUpdateSchema,
-    trips: TripsUpdateSchema,
-    footprints: FootprintsUpdateSchema,
-  })
-  .meta({ id: 'UserPreferencesUpdateDto' });
 
 const AlbumsResponseSchema = z
   .object({
@@ -220,6 +187,19 @@ const EmailNotificationsResponseSchema = z
   })
   .meta({ id: 'EmailNotificationsResponse' });
 
+const AppriseNotificationsResponseSchema = z
+  .object({
+    enabled: z.boolean().describe('Whether Apprise notifications are enabled'),
+    albumInvite: z.boolean().describe('Whether to receive Apprise notifications for album invites'),
+    albumUpdate: z.boolean().describe('Whether to receive Apprise notifications for album updates'),
+    urls: z.array(z.string()).describe('Apprise URLs to notify'),
+    useServerConfig: z
+      .boolean()
+      .describe('Whether to notify through the Apprise configuration set by the administrator instead of the URLs'),
+    tag: z.string().describe('Tag to notify in that configuration'),
+  })
+  .meta({ id: 'AppriseNotificationsResponse' });
+
 const DownloadResponseSchema = z
   .object({
     archiveSize: z.int().describe('Maximum archive size in bytes'),
@@ -246,6 +226,41 @@ const RecentlyAddedResponseSchema = z
   })
   .meta({ id: 'RecentlyAddedResponse' });
 
+export const TripHomeSchema = z
+  .object({
+    name: z.string().describe('Home name'),
+    latitude: z.number().min(-90).max(90).meta({ format: 'double' }).describe('Home latitude'),
+    longitude: z.number().min(-180).max(180).meta({ format: 'double' }).describe('Home longitude'),
+    radiusKm: z
+      .number()
+      .positive()
+      .meta({ format: 'double' })
+      .describe('Photos within this distance (km) are taken at home'),
+    from: z.iso.date().nullish().describe('First day this home applies to (YYYY-MM-DD, inclusive)'),
+    to: z.iso.date().nullish().describe('Last day this home applies to (YYYY-MM-DD, inclusive)'),
+  })
+  .meta({ id: 'TripHome' });
+
+const TripsUpdateSchema = z
+  .object({
+    enabled: z.boolean().optional().describe('Whether trips are detected and turned into albums'),
+    homes: z.array(TripHomeSchema).optional().describe('Places that are home; being away from all of them is a trip'),
+    minAssets: z.int().min(1).optional().describe('Minimum number of located photos for a trip'),
+    includeDayTrips: z.boolean().optional().describe('Whether trips within a single day get an album'),
+  })
+  .optional()
+  .meta({ id: 'TripsUpdate' });
+
+const FootprintsUpdateSchema = z
+  .object({
+    hiddenRegionIds: z
+      .array(z.string())
+      .optional()
+      .describe('Regions left off the footprint map because their photos were placed there by mistake'),
+  })
+  .optional()
+  .meta({ id: 'FootprintsUpdate' });
+
 const FootprintsResponseSchema = z
   .object({
     hiddenRegionIds: z
@@ -263,28 +278,49 @@ const TripsResponseSchema = z
   })
   .meta({ id: 'TripsResponse' });
 
-const UserPreferencesResponseSchema = z
-  .object({
-    albums: AlbumsResponseSchema,
-    folders: FoldersResponseSchema,
-    memories: MemoriesResponseSchema,
-    people: PeopleResponseSchema,
-    ratings: RatingsResponseSchema,
-    sharedLinks: SharedLinksResponseSchema,
-    tags: TagsResponseSchema,
-    emailNotifications: EmailNotificationsResponseSchema,
-    download: DownloadResponseSchema,
-    purchase: PurchaseResponseSchema,
-    cast: CastResponseSchema,
-    recentlyAdded: RecentlyAddedResponseSchema,
-    trips: TripsResponseSchema,
-    footprints: FootprintsResponseSchema,
-  })
-  .meta({ id: 'UserPreferencesResponseDto' });
+export class UserPreferencesUpdateDto extends createZodDto({
+  albums: AlbumsUpdateSchema,
+  avatar: AvatarUpdateSchema,
+  cast: CastUpdateSchema,
+  download: DownloadUpdateSchema,
+  emailNotifications: EmailNotificationsUpdateSchema,
+  appriseNotifications: AppriseNotificationsUpdateSchema,
+  folders: FoldersUpdateSchema,
+  memories: MemoriesUpdateSchema,
+  people: PeopleUpdateSchema,
+  purchase: PurchaseUpdateSchema,
+  ratings: RatingsUpdateSchema,
+  sharedLinks: SharedLinksUpdateSchema,
+  tags: TagsUpdateSchema,
+  recentlyAdded: RecentlyAddedUpdateSchema,
+  trips: TripsUpdateSchema,
+  footprints: FootprintsUpdateSchema,
+}) {}
 
-export class UserPreferencesUpdateDto extends createZodDto(UserPreferencesUpdateSchema) {}
-export class UserPreferencesResponseDto extends createZodDto(UserPreferencesResponseSchema) {}
+export class UserPreferencesResponseDto extends createZodDto({
+  albums: AlbumsResponseSchema,
+  folders: FoldersResponseSchema,
+  memories: MemoriesResponseSchema,
+  people: PeopleResponseSchema,
+  ratings: RatingsResponseSchema,
+  sharedLinks: SharedLinksResponseSchema,
+  tags: TagsResponseSchema,
+  emailNotifications: EmailNotificationsResponseSchema,
+  appriseNotifications: AppriseNotificationsResponseSchema,
+  download: DownloadResponseSchema,
+  purchase: PurchaseResponseSchema,
+  cast: CastResponseSchema,
+  recentlyAdded: RecentlyAddedResponseSchema,
+  trips: TripsResponseSchema,
+  footprints: FootprintsResponseSchema,
+}) {}
 
 export const mapPreferences = (preferences: UserPreferences): UserPreferencesResponseDto => {
   return preferences;
 };
+
+/** Admins see a user's preferences without their Apprise URLs, which often contain tokens. */
+export const mapAdminPreferences = (preferences: UserPreferences): UserPreferencesResponseDto => ({
+  ...mapPreferences(preferences),
+  appriseNotifications: { ...preferences.appriseNotifications, urls: [] },
+});

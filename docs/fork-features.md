@@ -1,6 +1,6 @@
 # Fork features
 
-What this fork (titanxxh/immich, branch `release/v3.3`) adds on top of upstream Immich. The base is the upstream tag `v3.3.1`; see the diff with `git diff v3.3.1..fork/release/v3.3`.
+What this fork (titanxxh/immich, branch `release/v4.0`) adds on top of upstream Immich. The base is the upstream tag `v4.0.0`; see the diff with `git diff v4.0.0..fork/release/v4.0`.
 
 Terms in _italics_ are defined in the root `CONTEXT.md`.
 
@@ -30,7 +30,7 @@ The Locate utility (Utilities → Locate) gives a location to _photos to locate_
 
 The Bursts utility (Utilities → Bursts) walks through _bursts_ (duplicate groups), largest first, and suggests the _recommended photo_ by _sharpness_.
 
-- Sharpness is computed from the preview on demand and stored on `asset_job_status.sharpness`. Adding a column to `asset_job_status` means updating the conflict branch of its upsert too.
+- Sharpness is computed from the preview on demand (decoded with `@immich/native-core`, the variance of the Laplacian of its luma) and stored on `asset_job_status.sharpness`; bumping `SHARPNESS_VERSION` makes stored scores recompute. Adding a column to `asset_job_status` means updating the conflict branch of its upsert too.
 - **Code**: `server/src/utils/burst.ts`, `burst.service.ts`, `burst.controller.ts` (`/bursts`), `duplicate.repository.ts`; web `routes/(user)/utilities/bursts`.
 
 ## Footprints

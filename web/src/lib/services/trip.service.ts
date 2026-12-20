@@ -1,12 +1,12 @@
+import { handleError } from '#lib/utils/handle-error.ts';
+import { getFormatter } from '#lib/utils/i18n.ts';
 import { createTrip, isHttpError, mergeTrip, removeTrip, type TripResponseDto } from '@immich/sdk';
 import { modalManager, toastManager } from '@immich/ui';
-import { handleError } from '$lib/utils/handle-error';
-import { getFormatter } from '$lib/utils/i18n';
 
 /**
- * Marks an album as a trip. When the album overlaps trips that already exist, the user is asked whether it replaces
- * them. Returns whether the album is now a trip.
- */
+Marks an album as a trip. When the album overlaps trips that already exist, the user is asked whether it replaces
+them. Returns whether the album is now a trip.
+*/
 export const markAlbumAsTrip = async (albumId: string) => {
   const $t = await getFormatter();
   try {

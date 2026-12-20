@@ -8,8 +8,9 @@
 </script>
 
 <script lang="ts">
-  import { serverConfigManager } from '$lib/managers/server-config-manager.svelte';
-  import { mapSettings } from '$lib/stores/preferences.store';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
+  import { mapSettings } from '#lib/stores/preferences.store.ts';
   import type { TripDetailResponseDto } from '@immich/sdk';
   import { Theme, themeManager } from '@immich/ui';
   import { LngLatBounds } from 'maplibre-gl';
@@ -26,9 +27,9 @@
   let { trip, selectedDate, class: className = 'h-80', onSelectDate }: Props = $props();
 
   const mapTheme = $derived($mapSettings.allowDarkMode ? themeManager.value : Theme.Light);
-  const styleUrl = $derived(
-    mapTheme === Theme.Dark ? serverConfigManager.value.mapDarkStyleUrl : serverConfigManager.value.mapLightStyleUrl,
-  );
+  const publicConfigQuery = createPreloadedQuery(getPublicConfigQuery);
+  const publicConfig = $derived(publicConfigQuery.data);
+  const styleUrl = $derived(mapTheme === Theme.Dark ? publicConfig.map.darkStyle : publicConfig.map.lightStyle);
 
   const colorOf = (date: string) => getDayColor(trip.days.find((day) => day.date === date)?.index ?? 1);
   const isDimmed = (date: string) => selectedDate !== undefined && date !== selectedDate;

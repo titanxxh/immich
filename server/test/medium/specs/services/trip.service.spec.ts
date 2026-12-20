@@ -24,9 +24,9 @@ const suzhou = { latitude: 31, longitude: 121 };
 // ~1000km north of home
 const beijing = { latitude: 40, longitude: 116 };
 
-const setup = (db?: Kysely<DB>) => {
+const setup = () => {
   return newMediumService(TripService, {
-    database: db || defaultDatabase,
+    database: defaultDatabase,
     real: [AccessRepository, AlbumRepository, AssetRepository, DatabaseRepository, TripRepository, UserRepository],
     mock: [LoggingRepository],
   });
@@ -34,10 +34,10 @@ const setup = (db?: Kysely<DB>) => {
 
 type Context = ReturnType<typeof setup>['ctx'];
 
-const enableTrips = async (ctx: Context, userId: string, overrides: Record<string, unknown> = {}) => {
+const enableTrips = async (ctx: Context, userId: string) => {
   await ctx.get(UserRepository).upsertMetadata(userId, {
     key: UserMetadataKey.Preferences,
-    value: { trips: { enabled: true, homes: [home], minAssets: 3, ...overrides } },
+    value: { trips: { enabled: true, homes: [home], minAssets: 3 } },
   });
 };
 
@@ -331,7 +331,7 @@ describe(TripService.name, () => {
           thumbnailAssetId: photoIds[0],
         }),
       ]);
-      const album = await ctx.get(AlbumRepository).getById(trips[0].albumId, { withAssets: false });
+      const album = await ctx.get(AlbumRepository).getById(trips[0].albumId);
       expect(album?.order).toBe(AssetOrder.Asc);
     });
 
@@ -435,7 +435,7 @@ describe(TripService.name, () => {
 
       await expect(getAlbumAssetIds(ctx, kept.albumId)).resolves.toEqual([...aIds, ...bIds].toSorted());
       await expect(sut.getAll(auth, {})).resolves.toEqual([expect.objectContaining({ id: kept.id, assetCount: 8 })]);
-      await expect(ctx.get(AlbumRepository).getById(merged.albumId, { withAssets: false })).resolves.toBeUndefined();
+      await expect(ctx.get(AlbumRepository).getById(merged.albumId)).resolves.toBeUndefined();
 
       // detection does not bring the merged trip back
       await sut.handleTripDetection({ userId: auth.user.id });
@@ -484,7 +484,7 @@ describe(TripService.name, () => {
 
       await expect(sut.getAll(auth, {})).resolves.toEqual([expect.objectContaining({ id: manual.id })]);
       // the replaced trip keeps its album as an ordinary album
-      await expect(ctx.get(AlbumRepository).getById(detected.albumId, { withAssets: false })).resolves.toBeDefined();
+      await expect(ctx.get(AlbumRepository).getById(detected.albumId)).resolves.toBeDefined();
     });
 
     it('should keep a detected trip at the same time somewhere far away', async () => {

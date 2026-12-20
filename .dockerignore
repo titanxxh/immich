@@ -32,6 +32,8 @@ misc/
 !misc/footprint-regions/NOTICE
 mobile/
 
+native/target/
+
 packages/sdk/build/
 
 server/upload/

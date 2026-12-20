@@ -8,8 +8,9 @@
 </script>
 
 <script lang="ts">
-  import { serverConfigManager } from '$lib/managers/server-config-manager.svelte';
-  import { mapSettings } from '$lib/stores/preferences.store';
+  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
+  import { mapSettings } from '#lib/stores/preferences.store.ts';
   import type { FootprintRegion, FootprintShapesResponseDto } from '@immich/sdk';
   import { Theme, themeManager } from '@immich/ui';
   import { LngLatBounds, type Map as MapLibreMap } from 'maplibre-gl';
@@ -30,9 +31,9 @@
   let map = $state<MapLibreMap>();
 
   const mapTheme = $derived($mapSettings.allowDarkMode ? themeManager.value : Theme.Light);
-  const styleUrl = $derived(
-    mapTheme === Theme.Dark ? serverConfigManager.value.mapDarkStyleUrl : serverConfigManager.value.mapLightStyleUrl,
-  );
+  const publicConfigQuery = createPreloadedQuery(getPublicConfigQuery);
+  const publicConfig = $derived(publicConfigQuery.data);
+  const styleUrl = $derived(mapTheme === Theme.Dark ? publicConfig.map.darkStyle : publicConfig.map.lightStyle);
   // one hue, lighter for earlier visits and darker for the year being replayed
   const colors = $derived(
     mapTheme === Theme.Dark

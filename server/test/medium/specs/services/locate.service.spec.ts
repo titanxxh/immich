@@ -12,9 +12,9 @@ import { getKyselyDB } from 'test/utils.js';
 
 let defaultDatabase: Kysely<DB>;
 
-const setup = (db?: Kysely<DB>) => {
+const setup = () => {
   return newMediumService(LocateService, {
-    database: db || defaultDatabase,
+    database: defaultDatabase,
     real: [AccessRepository, AssetRepository, LocateRepository],
     mock: [LoggingRepository],
   });

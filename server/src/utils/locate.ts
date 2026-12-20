@@ -14,9 +14,9 @@ export type UnlocatedAsset = { id: string; localDateTime: Date };
 export type LocateGroup = { startAt: Date; endAt: Date; assetIds: string[] };
 
 /**
- * Splits photos without a location into groups of photos taken close together in time, which were most likely taken
- * at the same place. Runs too small for a group are returned as scattered photos.
- */
+Splits photos without a location into groups of photos taken close together in time, which were most likely taken
+at the same place. Runs too small for a group are returned as scattered photos.
+*/
 export const groupUnlocated = (assets: UnlocatedAsset[]) => {
   const runs: UnlocatedAsset[][] = [];
   const sorted = assets.toSorted(

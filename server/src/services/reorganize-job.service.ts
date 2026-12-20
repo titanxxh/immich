@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { basename, dirname, join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import type { JobOf } from 'src/types.js';
 import { OnEvent, OnJob } from 'src/decorators.js';
 import { DatabaseLock, ImmichWorker, JobName, JobStatus, QueueName } from 'src/enum.js';
 import { ReorganizeMove } from 'src/repositories/reorganize.repository.js';
 import { BaseService } from 'src/services/base.service.js';
+import type { JobOf } from 'src/types.js';
 import { ReorganizationItemStatus, ReorganizationStatus, getSidecarName } from 'src/utils/reorganize.js';
 
 type Reorganization = NonNullable<Awaited<ReturnType<ReorganizeJobService['reorganizeRepository']['get']>>>;
@@ -54,10 +54,10 @@ class StorageGone extends Error {}
 @Injectable()
 export class ReorganizeJobService extends BaseService {
   /**
-   * A reorganization that was running when the server stopped does not pick up by itself: the user decides whether
-   * to continue or undo. The photo it was busy with is brought back in line with the database first, so that the
-   * library scans it had been holding back do not find a file under two names.
-   */
+  A reorganization that was running when the server stopped does not pick up by itself: the user decides whether
+  to continue or undo. The photo it was busy with is brought back in line with the database first, so that the
+  library scans it had been holding back do not find a file under two names.
+  */
   @OnEvent({ name: 'AppBootstrap', workers: [ImmichWorker.Microservices] })
   async onBootstrap() {
     const records = await this.reorganizeRepository.interruptRunning();
@@ -189,10 +189,10 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Keeps the album of a reorganization in step with a photo that just arrived: a photo that moved is added to the
-   * album, and one that an undo moved back is taken out again if the reorganization is what put it there. An album
-   * that is gone, or a photo already in it, is simply left alone.
-   */
+  Keeps the album of a reorganization in step with a photo that just arrived: a photo that moved is added to the
+  album, and one that an undo moved back is taken out again if the reorganization is what put it there. An album
+  that is gone, or a photo already in it, is simply left alone.
+  */
   private async syncAlbum(record: Reorganization, item: Item, isUndo: boolean) {
     const { albumId } = record;
     if (!albumId || !item.assetId) {
@@ -208,7 +208,7 @@ export class ReorganizeJobService extends BaseService {
         return;
       }
 
-      const album = await this.albumRepository.getById(albumId, { withAssets: false });
+      const album = await this.albumRepository.getById(albumId);
       const present = await this.albumRepository.getAssetIds(albumId, [item.assetId]);
       if (!album || present.has(item.assetId)) {
         return;
@@ -241,9 +241,9 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * The sidecar of a photo as the database has it now, with where it belongs at the other end. A sidecar written
-   * after the reorganization was planned (by editing the photo's date or location) travels with its photo too.
-   */
+  The sidecar of a photo as the database has it now, with where it belongs at the other end. A sidecar written
+  after the reorganization was planned (by editing the photo's date or location) travels with its photo too.
+  */
   private sidecarOf(transfer: Transfer, state: AssetState): FileMove | undefined {
     const current = state.sidecarPath;
     if (!current) {
@@ -267,10 +267,10 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Moves one photo with its sidecar and live video, and points the database at the new place. Every file gets its
-   * new name before the database changes and loses its old name after, so that whatever goes wrong in between, the
-   * database points at a complete photo.
-   */
+  Moves one photo with its sidecar and live video, and points the database at the new place. Every file gets its
+  new name before the database changes and loses its old name after, so that whatever goes wrong in between, the
+  database points at a complete photo.
+  */
   private async transfer(transfer: Transfer, onFoldersCreated: (folders: string[]) => Promise<void>) {
     const state = transfer.assetId ? await this.reorganizeRepository.getAssetState(transfer.assetId) : undefined;
     if (!state) {
@@ -372,9 +372,9 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Gives a file its new name without ever replacing a file that is already there. Returns whether the old name
-   * is gone already (a plain rename, on a file system without hard links).
-   */
+  Gives a file its new name without ever replacing a file that is already there. Returns whether the old name
+  is gone already (a plain rename, on a file system without hard links).
+  */
   private async place(file: FileMove, tag: string): Promise<boolean> {
     try {
       await this.storageRepository.link(file.from, file.to);
@@ -407,9 +407,9 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Copies a file to another file system: into a hidden temporary file that library scans do not see, verified
-   * against the source, and only then given its real name. The source is left for the caller to remove.
-   */
+  Copies a file to another file system: into a hidden temporary file that library scans do not see, verified
+  against the source, and only then given its real name. The source is left for the caller to remove.
+  */
   private async copy(file: FileMove, tag: string) {
     const temporary = this.temporaryOf(file, tag);
     try {
@@ -453,9 +453,9 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Whether a file is there. A share that dropped is not the same as a missing file: treating it as one would
-   * write off every remaining photo instead of pausing.
-   */
+  Whether a file is there. A share that dropped is not the same as a missing file: treating it as one would
+  write off every remaining photo instead of pausing.
+  */
   private async exists(path: string): Promise<boolean> {
     try {
       await this.storageRepository.stat(path);
@@ -493,10 +493,10 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Sorts out the photos a previous run left half-done or failed, so that a run can simply try them again:
-   * finishes what the database already points at, and takes back what it does not. An undo also looks at what a
-   * cut-short run left behind, so that it knows which photos did move.
-   */
+  Sorts out the photos a previous run left half-done or failed, so that a run can simply try them again:
+  finishes what the database already points at, and takes back what it does not. An undo also looks at what a
+  cut-short run left behind, so that it knows which photos did move.
+  */
   private async reconcile(record: Reorganization, statuses: ReorganizationItemStatus[]) {
     const items = await this.reorganizeRepository.getItems(record.id, { statuses, limit: ALL });
     for (const item of items) {
@@ -536,10 +536,10 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Brings the files of one photo in line with the database. Returns whether the photo is at its destination.
-   * It only ever removes a file whose content it can still find under the photo's other name, and never touches
-   * a path that belongs to another asset.
-   */
+  Brings the files of one photo in line with the database. Returns whether the photo is at its destination.
+  It only ever removes a file whose content it can still find under the photo's other name, and never touches
+  a path that belongs to another asset.
+  */
   private async settle(transfer: Transfer): Promise<boolean> {
     const state = transfer.assetId ? await this.reorganizeRepository.getAssetState(transfer.assetId) : undefined;
     if (!state) {
@@ -600,9 +600,9 @@ export class ReorganizeJobService extends BaseService {
   }
 
   /**
-   * Removes the subfolders of a source folder that the reorganization emptied, and their emptied parents. It goes
-   * by the photos that moved, in this run or an earlier one, and only removes folders that are really empty.
-   */
+  Removes the subfolders of a source folder that the reorganization emptied, and their emptied parents. It goes
+  by the photos that moved, in this run or an earlier one, and only removes folders that are really empty.
+  */
   private async removeEmptiedFolders(record: Reorganization) {
     const root = record.sourcePath;
     if (!root) {
